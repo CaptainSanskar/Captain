@@ -12,6 +12,18 @@ dist
 dist-ssr
 *.local
 
+# Firebase Secret Files (NEVER COMMIT!)
+notefi-597b9-1712af1caab3.json
+*-firebase-adminsdk-*.json
+google-services.json
+firebase-adminsdk.json
+serviceAccountKey.json
+
+# Environment variables
+.env
+.env.local
+.env.production
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
