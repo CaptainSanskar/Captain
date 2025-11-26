@@ -20,16 +20,30 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     
-    <!-- Firebase Cloud Messaging Service Worker Registration -->
+    <!-- Combined Service Worker Registration (Firebase + PWA) -->
     <script>
-      // Register Firebase Messaging Service Worker
+      // Register Combined Service Worker (handles both Firebase and PWA features)
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./firebase-messaging-sw.js')
           .then((registration) => {
-            console.log('✅ Firebase Service Worker registered:', registration.scope);
+            console.log('✅ Combined Service Worker registered:', registration.scope);
+            
+            // Register periodic sync for birthday checks
+            if ('periodicSync' in registration) {
+              registration.periodicSync.register('check-birthdays', {
+                minInterval: 24 * 60 * 60 * 1000 // 24 hours
+              }).then(() => console.log('✅ Periodic sync registered'))
+                .catch(e => console.log('⚠️ Periodic sync not available:', e));
+            }
+            
+            // Fallback background sync
+            if ('sync' in registration) {
+              registration.sync.register('check-birthdays')
+                .catch(e => console.log('⚠️ Background sync not available:', e));
+            }
           })
           .catch((error) => {
-            console.log('⚠️ Firebase Service Worker registration failed:', error);
+            console.log('⚠️ Service Worker registration failed:', error);
           });
       }
     </script>

@@ -5,58 +5,10 @@ export const DB_NAME = 'BirthdayDB';
 export const DB_VERSION = 1;
 
 export const registerServiceWorker = () => {
-    if ('serviceWorker' in navigator) {
-        let swUrl = './service-worker.js'; // Default fallback
-
-        try {
-            // Attempt to construct an absolute URL based on the current window location.
-            // This fixes "Origin Mismatch" errors in CDNs/WebViews.
-            // If window.location is invalid (e.g. in some sandboxes), this throws, 
-            // and we catch it below to use the fallback.
-            swUrl = new URL('service-worker.js', window.location.href).href;
-        } catch (e) {
-            console.warn('⚠️ Could not construct absolute SW URL, using relative path.');
-        }
-
-        navigator.serviceWorker.register(swUrl)
-            .then(registration => {
-                console.log('✅ Service Worker registered with scope:', registration.scope);
-                
-                // Attempt to register periodic sync
-                if ('periodicSync' in registration) {
-                    try {
-                        // @ts-ignore
-                        registration.periodicSync.register('check-birthdays', {
-                            minInterval: 24 * 60 * 60 * 1000 // 24 hours
-                        }).then(() => console.log('Periodic sync registered'));
-                    } catch (e) {
-                        console.log('Periodic sync failed (optional feature)', e);
-                    }
-                }
-                
-                // Fallback sync
-                if ('sync' in registration) {
-                    try {
-                        // @ts-ignore
-                        registration.sync.register('check-birthdays');
-                    } catch (e) {
-                        console.log('Background sync failed (optional feature)', e);
-                    }
-                }
-            })
-            .catch(error => {
-                // Graceful handling for Preview/Sandbox environments
-                if (error.message.includes('origin') || error.message.includes('scriptURL')) {
-                    console.warn('⚠️ Service Worker registration skipped due to Preview Environment restrictions. This is expected in AI Studio/StackBlitz. It will work correctly in Production/WebIntoApp.');
-                } else {
-                    console.error('❌ Service Worker registration failed:', error);
-                }
-            });
-            
-            navigator.serviceWorker.addEventListener('message', event => {
-                console.log("SW Message:", event.data);
-            });
-    }
+    // NOTE: Service worker is now registered in index.html
+    // This function is kept for compatibility but does nothing
+    // The combined firebase-messaging-sw.js handles everything
+    console.log('✅ Service Worker registration handled by firebase-messaging-sw.js');
 };
 
 export const syncToIndexedDB = (birthdays: Birthday[]) => {
